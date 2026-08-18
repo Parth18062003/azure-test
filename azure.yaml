@@ -1,0 +1,6 @@
+name: azure-enterprise-migration-lab
+services:
+ api:
+  project: services/api
+  language: python
+  host: containerapp
