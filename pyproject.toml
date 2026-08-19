@@ -1,14 +1,14 @@
-[project]
-name="azure-enterprise-migration-lab"
-version="2.0.0"
-requires-python=">=3.11"
-dependencies=[
- "fastapi>=0.115,<1","uvicorn[standard]>=0.30,<1","pydantic-settings>=2.5,<3","python-multipart>=0.0.9,<1",
- "azure-identity>=1.17,<2","azure-storage-blob>=12.22,<13","azure-cosmos>=4.9,<5","azure-servicebus>=7.12,<8",
- "azure-eventgrid>=4.20,<5","azure-eventhub>=5.12,<6","azure-keyvault-secrets>=4.8,<5","azure-appconfiguration>=1.7,<2",
- "azure-search-documents>=11.6,<12","azure-monitor-opentelemetry>=1.6,<2","azure-functions>=1.21,<2","openai>=1.40,<2"
-]
-[project.optional-dependencies]
-dev=["pytest>=8,<9","httpx>=0.27,<1","ruff>=0.6,<1"]
-[tool.pytest.ini_options]
-pythonpath=["services/api/src","libs/common/src"]
+"""Cloud Storage adapter generated from an approved migration template."""
+
+from google.cloud import storage
+
+
+class GcpObjectStorage:
+    """Small application boundary around Google Cloud Storage."""
+
+    def __init__(self, bucket_name: str) -> None:
+        self._client = storage.Client()
+        self._bucket = self._client.bucket(bucket_name)
+
+    def upload(self, object_name: str, payload: bytes, content_type: str | None = None) -> None:
+        self._bucket.blob(object_name).upload_from_string(payload, content_type=content_type)
