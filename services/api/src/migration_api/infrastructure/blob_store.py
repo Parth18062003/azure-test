@@ -1,11 +1,12 @@
-from azure.storage.blob import BlobServiceClient,ContentSettings
-from .identity import credential
+from google.cloud import storage
+import os
 class AzureBlobStore:
- def __init__(self,url:str,container:str): self.client=BlobServiceClient(url,credential=credential()).get_container_client(container)
+ def __init__(self,bucket_name:str): self.client=storage.Client(); self.bucket=self.client.bucket(bucket_name)
  def put(self,name,data,content_type):
-  try:self.client.create_container()
-  except Exception:pass
-  r=self.client.upload_blob(name,data,overwrite=True,content_settings=ContentSettings(content_type=content_type)); return self.client.get_blob_client(name).url,r.get("etag")
+  blob=self.bucket.blob(name)
+  blob.upload_from_string(data,content_type=content_type)
+  return blob.public_url,blob.etag
+ def get(self,name): return self.bucket.blob(name).download_as_bytes()
  def get(self,name): return self.client.download_blob(name).readall()
 class MemoryBlobStore:
  def __init__(self):self.data={}
